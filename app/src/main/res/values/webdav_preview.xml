@@ -21,4 +21,9 @@
     <string name="webdav_preview_backup">Backup before synchronization</string>
     <string name="webdav_preview_conflicts">Conflict detection</string>
     <string name="webdav_preview_unavailable">Not implemented in this preview</string>
+    <string name="webdav_preview_download">Download and open a local copy</string>
+    <string name="webdav_preview_download_hint">Private encrypted copy; no upload or overwrite</string>
+    <string name="webdav_preview_download_confirm">Download a new local copy? Local changes will not sync to the server in this preview.</string>
+    <string name="webdav_preview_close_first">Close the currently open database first.</string>
+    <string name="webdav_preview_download_failed">Download or open failed. Check the connection and file size (maximum 128 MiB).</string>
 </resources>
