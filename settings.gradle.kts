@@ -1,4 +1,12 @@
 pluginManagement {
+    // Resolve KSP implementation directly from Maven Central when the plugin marker is unavailable.
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "com.google.devtools.ksp") {
+                useModule("com.google.devtools.ksp:symbol-processing-gradle-plugin:${requested.version}")
+            }
+        }
+    }
     repositories {
         google()
         mavenCentral()
