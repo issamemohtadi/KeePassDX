@@ -35,9 +35,16 @@ import javax.net.ssl.HttpsURLConnection
 /** Read-only remote access. Downloads only new, private local copies; never uploads. */
 internal object WebDavPreferences {
     private const val ALIAS = "keepassdx.webdav.preview.v1"
+
+    // KeePassDX clears noBackupFilesDir recursively when closing/loading a database.
+    // Keep encrypted WebDAV credentials and KDBX copies in a separate private directory.
+    // Existing backup rules allow only shared preferences and databases, not filesDir.
+    private fun storageDir(context: Context): File = File(context.applicationContext.filesDir, "webdav").also {
+        check(it.isDirectory || it.mkdirs())
+    }
     private data class Config(val url: String = "", val user: String = "", val password: String = "")
     private class Store(context: Context) {
-        private val file = AtomicFile(File(context.noBackupFilesDir, "webdav-preview.enc"))
+        private val file = AtomicFile(File(storageDir(context), "webdav-preview.enc"))
         private fun key(create: Boolean): SecretKey {
             val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
             (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
@@ -170,7 +177,7 @@ internal object WebDavPreferences {
         val url = URL(config.url)
         require(url.protocol == "https" && url.host.isNotBlank() && url.userInfo == null && url.ref == null && url.query == null)
         require(url.path.endsWith(".kdbx", ignoreCase = true) && ':' !in config.user)
-        val directory = File(context.noBackupFilesDir, "webdav-copies")
+        val directory = File(storageDir(context), "webdav-copies")
         check(directory.isDirectory || directory.mkdirs())
         val limit = 128L * 1024 * 1024
         val temp = File.createTempFile("download-", ".part", directory)
