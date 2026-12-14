@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webdav_preview_title">WebDAV synchronization (preview)</string>
+    <string name="webdav_preview_unsupported">Requires Android 6 or later</string>
+    <string name="webdav_preview_url">Database URL</string>
+    <string name="webdav_preview_url_hint">Full HTTPS URL to the .kdbx file</string>
+    <string name="webdav_preview_user">Username</string>
+    <string name="webdav_preview_password">Password</string>
+    <string name="webdav_preview_secure">Stored encrypted using Android Keystore</string>
+    <string name="webdav_preview_test">Test connection (read only)</string>
+    <string name="webdav_preview_ok">Connection successful. KDBX header detected.</string>
+    <string name="webdav_preview_failed">Connection failed or file is not KDBX. Check the HTTPS URL and credentials.</string>
+    <string name="webdav_preview_error">Unable to read or save encrypted settings.</string>
+    <string name="webdav_preview_clear">Clear connection settings</string>
+    <string name="webdav_preview_clear_confirm">Delete saved WebDAV credentials? No database files will be deleted.</string>
+    <string name="webdav_preview_browse">Browse server files</string>
+    <string name="webdav_preview_sync">Synchronize now</string>
+    <string name="webdav_preview_open">Sync on opening</string>
+    <string name="webdav_preview_save">Sync after saving</string>
+    <string name="webdav_preview_offline">Offline access</string>
+    <string name="webdav_preview_backup">Backup before synchronization</string>
+    <string name="webdav_preview_conflicts">Conflict detection</string>
+    <string name="webdav_preview_unavailable">Not implemented in this preview</string>
+</resources>
