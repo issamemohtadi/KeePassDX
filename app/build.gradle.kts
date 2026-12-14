@@ -17,11 +17,11 @@ android {
     val credManagerPackage = "com.android.credentialmanager"
 
     defaultConfig {
-        applicationId = "com.kunzisoft.keepass"
+        applicationId = "com.kunzisoft.keepass.webdav"
         minSdk = 19
         targetSdk = 36
         versionCode = 46200
-        versionName = "4.6.2"
+        versionName = "4.6.2-webdav-preview1"
         multiDexEnabled = true
 
         testApplicationId = "com.kunzisoft.keepass.tests"
