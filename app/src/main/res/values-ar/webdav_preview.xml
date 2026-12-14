@@ -21,4 +21,9 @@
     <string name="webdav_preview_backup">النسخ الاحتياطي قبل المزامنة</string>
     <string name="webdav_preview_conflicts">اكتشاف التعارضات</string>
     <string name="webdav_preview_unavailable">غير مفعلة في هذه النسخة التجريبية</string>
+    <string name="webdav_preview_download">تنزيل وفتح نسخة محلية</string>
+    <string name="webdav_preview_download_hint">نسخة مشفرة خاصة دون رفع أو استبدال</string>
+    <string name="webdav_preview_download_confirm">هل تريد تنزيل نسخة محلية جديدة؟ لن تتم مزامنة تعديلاتها مع الخادم في هذه النسخة.</string>
+    <string name="webdav_preview_close_first">أغلق قاعدة البيانات المفتوحة أولاً.</string>
+    <string name="webdav_preview_download_failed">تعذر التنزيل أو الفتح. تحقق من الاتصال وحجم الملف (128 ميبيبايت كحد أقصى).</string>
 </resources>
