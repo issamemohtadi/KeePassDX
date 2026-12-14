@@ -77,7 +77,7 @@ class MainPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
-        WebDavPreferences.attach(this)
+        WebDavPreferences.attach(this) { mDatabase?.loaded == true }
 
         // add listeners for non-default actions
         findPreference<Preference>(getString(R.string.settings_app_key))?.apply {
