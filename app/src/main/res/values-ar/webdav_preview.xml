@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webdav_preview_title">مزامنة WebDAV (تجريبية)</string>
+    <string name="webdav_preview_unsupported">يتطلب أندرويد 6 أو أحدث</string>
+    <string name="webdav_preview_url">رابط قاعدة البيانات</string>
+    <string name="webdav_preview_url_hint">رابط HTTPS الكامل لملف قاعدة البيانات</string>
+    <string name="webdav_preview_user">اسم المستخدم</string>
+    <string name="webdav_preview_password">كلمة المرور</string>
+    <string name="webdav_preview_secure">تُحفظ مشفرة باستخدام Android Keystore</string>
+    <string name="webdav_preview_test">اختبار الاتصال (قراءة فقط)</string>
+    <string name="webdav_preview_ok">نجح الاتصال وتم التعرف على ترويسة KDBX.</string>
+    <string name="webdav_preview_failed">فشل الاتصال أو أن الملف ليس بصيغة KDBX. تحقق من الرابط وبيانات الدخول.</string>
+    <string name="webdav_preview_error">تعذر قراءة أو حفظ الإعدادات المشفرة.</string>
+    <string name="webdav_preview_clear">حذف إعدادات الاتصال</string>
+    <string name="webdav_preview_clear_confirm">حذف بيانات اتصال WebDAV؟ لن تُحذف ملفات قواعد البيانات.</string>
+    <string name="webdav_preview_browse">تصفح ملفات الخادم</string>
+    <string name="webdav_preview_sync">المزامنة الآن</string>
+    <string name="webdav_preview_open">المزامنة عند الفتح</string>
+    <string name="webdav_preview_save">المزامنة بعد الحفظ</string>
+    <string name="webdav_preview_offline">العمل دون اتصال</string>
+    <string name="webdav_preview_backup">النسخ الاحتياطي قبل المزامنة</string>
+    <string name="webdav_preview_conflicts">اكتشاف التعارضات</string>
+    <string name="webdav_preview_unavailable">غير مفعلة في هذه النسخة التجريبية</string>
+</resources>
