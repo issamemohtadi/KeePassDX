@@ -3,6 +3,10 @@ package com.kunzisoft.keepass.settings
 
 import android.content.Context
 import android.os.Build
+import android.net.Uri
+import com.kunzisoft.keepass.activities.MainCredentialActivity
+import java.io.IOException
+import java.util.UUID
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.text.InputType
@@ -28,7 +32,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.net.ssl.HttpsURLConnection
 
-/** Read-only connection preview. Never writes or replaces a database. */
+/** Read-only remote access. Downloads only new, private local copies; never uploads. */
 internal object WebDavPreferences {
     private const val ALIAS = "keepassdx.webdav.preview.v1"
     private data class Config(val url: String = "", val user: String = "", val password: String = "")
@@ -70,7 +74,7 @@ internal object WebDavPreferences {
         fun clear() { file.delete(); KeyStore.getInstance("AndroidKeyStore").apply { load(null); deleteEntry(ALIAS) } }
     }
 
-    fun attach(fragment: PreferenceFragmentCompat) {
+    fun attach(fragment: PreferenceFragmentCompat, databaseLoaded: () -> Boolean) {
         val context = fragment.requireContext()
         val category = PreferenceCategory(context).apply { title = context.getString(R.string.webdav_preview_title) }
         fragment.preferenceScreen.addPreference(category)
@@ -123,6 +127,34 @@ internal object WebDavPreferences {
             }
             true
         }
+        val download = row(R.string.webdav_preview_download, R.string.webdav_preview_download_hint)
+        download.setOnPreferenceClickListener {
+            if (databaseLoaded()) {
+                message(str(R.string.webdav_preview_close_first))
+            } else {
+                val c = config()
+                if (c != null) {
+                    AlertDialog.Builder(context).setMessage(R.string.webdav_preview_download_confirm)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            download.isEnabled = false
+                            fragment.lifecycleScope.launch {
+                                try {
+                                    val local = withContext(Dispatchers.IO) { downloadCopy(context.applicationContext, c) }
+                                    if (fragment.isAdded && !databaseLoaded()) {
+                                        MainCredentialActivity.launch(fragment.requireActivity(), Uri.fromFile(local), null, null)
+                                    }
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    message(str(R.string.webdav_preview_download_failed))
+                                } finally { download.isEnabled = true }
+                            }
+                        }.show()
+                }
+            }
+            true
+        }
         row(R.string.webdav_preview_clear) {
             AlertDialog.Builder(context).setMessage(R.string.webdav_preview_clear_confirm)
                 .setNegativeButton(android.R.string.cancel, null).setPositiveButton(android.R.string.ok) { _, _ ->
@@ -132,6 +164,60 @@ internal object WebDavPreferences {
         listOf(R.string.webdav_preview_browse, R.string.webdav_preview_sync, R.string.webdav_preview_open,
             R.string.webdav_preview_save, R.string.webdav_preview_offline, R.string.webdav_preview_backup,
             R.string.webdav_preview_conflicts).forEach { row(it, R.string.webdav_preview_unavailable, false) }
+    }
+
+    private fun downloadCopy(context: Context, config: Config): File {
+        val url = URL(config.url)
+        require(url.protocol == "https" && url.host.isNotBlank() && url.userInfo == null && url.ref == null && url.query == null)
+        require(url.path.endsWith(".kdbx", ignoreCase = true) && ':' !in config.user)
+        val directory = File(context.noBackupFilesDir, "webdav-copies")
+        check(directory.isDirectory || directory.mkdirs())
+        val limit = 128L * 1024 * 1024
+        val temp = File.createTempFile("download-", ".part", directory)
+        val result = File(directory, "WebDAV-" + UUID.randomUUID().toString() + ".kdbx")
+        val conn = url.openConnection() as HttpsURLConnection
+        try {
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 15000
+            conn.readTimeout = 30000
+            conn.useCaches = false
+            conn.requestMethod = "GET"
+            conn.setRequestProperty("Accept-Encoding", "identity")
+            conn.setRequestProperty("Cache-Control", "no-store")
+            if (config.user.isNotEmpty()) {
+                val raw = (config.user + ":" + config.password).toByteArray(Charsets.UTF_8)
+                try { conn.setRequestProperty("Authorization", "Basic " + Base64.encodeToString(raw, Base64.NO_WRAP)) }
+                finally { raw.fill(0) }
+            }
+            check(conn.responseCode == 200)
+            val expected = conn.getHeaderField("Content-Length")?.toLongOrNull()
+            if (expected != null) check(expected in 8L..limit)
+            val encoding = conn.getHeaderField("Content-Encoding")
+            check(encoding == null || encoding.equals("identity", ignoreCase = true))
+            var total = 0L
+            conn.inputStream.use { input ->
+                temp.outputStream().use { output ->
+                    val buffer = ByteArray(65536)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        total += n
+                        if (total > limit) throw IOException("Download size limit")
+                        output.write(buffer, 0, n)
+                    }
+                    output.fd.sync()
+                }
+            }
+            check(total >= 8L && (expected == null || total == expected))
+            val header = ByteArray(8)
+            java.io.DataInputStream(temp.inputStream()).use { it.readFully(header) }
+            check(header.joinToString("") { "%02x".format(it.toInt() and 255) } == "03d9a29a67fb4bb5")
+            check(!result.exists() && temp.renameTo(result))
+            return result
+        } finally {
+            conn.disconnect()
+            temp.delete()
+        }
     }
 
     private fun verify(config: Config): Boolean = try {
